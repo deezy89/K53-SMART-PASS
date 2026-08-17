@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1f2a">
+<meta name="description" content="K53 SMART PASS learner's licence practice app">
+<link rel="manifest" href="manifest.json">
+<title>K53 SMART PASS</title>
+<style>
+:root{--navy:#0b1f2a;--green:#1e9e67;--light:#f4f7f8;--muted:#6b7780;--white:#fff;--orange:#f5a623}
+*{box-sizing:border-box}body{margin:0;background:var(--light);font-family:Arial,sans-serif;color:#17252d}
+.app{max-width:520px;margin:auto;min-height:100vh;background:var(--light)}
+header{background:linear-gradient(135deg,#0b1f2a,#123b4a);color:#fff;padding:24px 20px 28px;border-radius:0 0 26px 26px}
+.logo{font-size:25px;font-weight:800}.tag{opacity:.85;margin-top:6px}.install{display:none;margin-top:18px;border:0;border-radius:12px;padding:12px 15px;background:#fff;color:var(--navy);font-weight:700}
+main{padding:18px}.hero{background:#fff;border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 3px 14px #0000000d}
+h2{margin:0 0 8px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:#fff;border:0;border-radius:16px;padding:18px;text-align:left;box-shadow:0 3px 14px #0000000d;min-height:115px;font-size:16px;font-weight:700}.icon{font-size:28px;display:block;margin-bottom:10px}.sub{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:5px}
+.btn{width:100%;border:0;border-radius:13px;padding:15px;margin:7px 0;background:var(--green);color:#fff;font-weight:800;font-size:16px}.secondary{background:var(--navy)}
+.progress{height:10px;background:#e1e7ea;border-radius:99px;overflow:hidden}.progress>i{display:block;height:100%;width:94%;background:var(--green)}
+.question{font-size:21px;font-weight:700;line-height:1.35;margin:20px 0}.answer{background:#fff;border:2px solid #dfe6e9;color:#17252d;text-align:left}.correct{background:#e9f8f1;border-color:var(--green)}.wrong{background:#fff0f0;border-color:#d55}
+.small{font-size:13px;color:var(--muted)}
+nav{position:sticky;bottom:0;background:#fff;border-top:1px solid #e4e8ea;padding:10px;display:flex;justify-content:space-around}
+nav button{border:0;background:none;font-size:12px;color:#50616a}nav button b{display:block;font-size:20px}
+</style>
+</head>
+<body><div class="app" id="app"></div>
+<script>
+const app=document.getElementById('app'); let deferred=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e; document.querySelector('.install')?.style.setProperty('display','block')});
+const qs=[
+["What should you do at a STOP sign?","Stop completely.","Slow down only","Sound your hooter","Continue if clear"],
+["What should you check before changing lanes?","Mirrors, blind spots and your signal.","Only the speedometer","Only the rear-view mirror","Nothing if traffic is light"],
+["What is the main purpose of a seatbelt?","To restrain occupants during a collision.","To improve fuel use","To increase speed","To control steering"],
+["What does the accelerator control?","Engine power and vehicle speed.","The horn","The windscreen","The handbrake"],
+["Why should you keep a safe following distance?","To give yourself time to react.","To use more fuel","To prevent overtaking","To make traffic slower"]
+];
+function header(title){return `<header><div class="logo">🚗 K53 SMART PASS</div><div class="tag">${title}</div><button class="install" onclick="installApp()">＋ Install on this phone</button></header>`}
+function nav(){return `<nav><button onclick="home()"><b>🏠</b>Home</button><button onclick="quiz()"><b>📝</b>Practice</button><button onclick="progress()"><b>📊</b>Progress</button></nav>`}
+function home(){app.innerHTML=header("Learn Smart. Practice More. Pass With Confidence.")+
+`<main><div class="hero"><h2>Ready to practise?</h2><p class="small">Build confidence with Rules, Road Signs and Vehicle Controls.</p><div class="progress"><i></i></div><p><b>94% readiness</b></p></div>
+<div class="grid">
+<button class="card" onclick="section('🚦','Road Signs')"><span class="icon">🚦</span>Road Signs<span class="sub">Warnings, rules & information</span></button>
+<button class="card" onclick="section('📖','Rules of the Road')"><span class="icon">📖</span>Rules<span class="sub">Practise road rules</span></button>
+<button class="card" onclick="section('🔧','Vehicle Controls')"><span class="icon">🔧</span>Controls<span class="sub">Know your vehicle</span></button>
+<button class="card" onclick="quiz()"><span class="icon">📝</span>Mock Test<span class="sub">Start practice</span></button>
+</div><button class="btn secondary" onclick="progress()">📊 View My Progress</button></main>${nav()}`;
+}
+function section(icon,title){app.innerHTML=header(title)+`<main><div class="hero"><h2>${icon} ${title}</h2><p>Study this topic, then test yourself with practice questions. Content is for preparation and does not reproduce the official government test.</p><button class="btn" onclick="quiz()">Start Practice</button></div><button class="btn secondary" onclick="home()">← Home</button></main>${nav()}`}
+let qi=0,score=0;
+function quiz(){qi=0;score=0;renderQ()}
+function renderQ(){let q=qs[qi]; let answers=[q[1],q[2],q[3],q[4]].sort(()=>Math.random()-.5);app.innerHTML=header(`Practice Question ${qi+1} of ${qs.length}`)+`<main><div class="hero"><div class="small">Question ${qi+1}/${qs.length}</div><div class="question">${q[0]}</div>${answers.map((a,i)=>`<button class="btn answer" onclick="answer(this,${a===q[1]})">${String.fromCharCode(65+i)}. ${a}</button>`).join('')}</div><button class="btn secondary" onclick="home()">Exit Test</button></main>`}
+function answer(el,ok){document.querySelectorAll('.answer').forEach(x=>x.disabled=true);el.classList.add(ok?'correct':'wrong');if(ok)score++;setTimeout(()=>{qi++;if(qi>=qs.length)result();else renderQ()},650)}
+function result(){app.innerHTML=header("Practice Complete")+`<main><div class="hero"><h2>🏆 Your Result</h2><p style="font-size:34px;font-weight:800">${score}/${qs.length}</p><p>${score===qs.length?'Excellent!':'Keep practising and review the questions you missed.'}</p></div><button class="btn" onclick="quiz()">Try Again</button><button class="btn secondary" onclick="home()">Home</button></main>`}
+function progress(){app.innerHTML=header("My Progress")+`<main><div class="hero"><h2>📊 Readiness</h2><p><b>Overall: 94%</b></p><div class="progress"><i></i></div><p>Rules: 91%<br>Road Signs: 96%<br>Vehicle Controls: 94%</p></div><button class="btn secondary" onclick="home()">← Home</button></main>${nav()}`}
+async function installApp(){if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;document.querySelector('.install')?.style.setProperty('display','none')}else{alert('On Chrome: tap ⋮ → Add to Home screen → Install app.');}}
+home();
+if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
+</script></body></html>
